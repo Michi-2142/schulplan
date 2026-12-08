@@ -2,7 +2,7 @@ import SwiftUI
 
 enum SchoolPage: Hashable {
     case letters, tiles, events, homework, exams
-    case grades, absences, exemptions, parentTalks, documents, allday, elections, invoices
+    case grades, absences, reports, exemptions, parentTalks, documents, allday, elections, invoices
 }
 
 /// Weitere Bereiche – nur sichtbar, wenn die Schule das Modul aktiv hat (oder schon Daten da sind).
@@ -24,6 +24,7 @@ struct SchoolView: View {
     private static let extras: [ExtraModule] = [
         ExtraModule(page: .grades, key: "grades", title: "Noten", icon: "star.fill", color: .indigo),
         ExtraModule(page: .absences, key: "absences", title: "Fehlzeiten & Krankmeldung", icon: "cross.case.fill", color: .orange),
+        ExtraModule(page: .reports, key: "reports", title: "Berichte", icon: "list.clipboard.fill", color: .red),
         ExtraModule(page: .exemptions, key: "exemptions", title: "Beurlaubung", icon: "calendar.badge.plus", color: .green),
         ExtraModule(page: .parentTalks, key: "parenttalks", title: "Elternsprechtag", icon: "person.2.fill", color: .purple),
         ExtraModule(page: .documents, key: "documents", title: "Dokumente", icon: "folder.fill", color: .blue),
@@ -53,6 +54,9 @@ struct SchoolView: View {
         case .absences:
             let open = snapshot?.absences?.filter { !$0.excused }.count ?? 0
             return open > 0 ? "\(open) unentschuldigt" : nil
+        case .reports:
+            let count = snapshot?.reports?.count ?? 0
+            return count > 0 ? "\(count) Einträge" : nil
         case .exemptions:
             let open = snapshot?.exemptions?.filter { $0.granted == nil }.count ?? 0
             return open > 0 ? "\(open) offen" : nil
@@ -164,6 +168,7 @@ struct SchoolView: View {
             case .exams: TasksView(section: .exams)
             case .grades: GradesView()
             case .absences: AbsencesView()
+            case .reports: ReportsView()
             case .exemptions: ExemptionsView()
             case .parentTalks: ParentTalksView()
             case .documents: DocumentsView()
@@ -179,6 +184,7 @@ struct SchoolView: View {
             switch debugPage {
             case "grades": GradesView()
             case "absences": AbsencesView()
+            case "reports": ReportsView()
             case "documents": DocumentsView()
             case "elections": ElectionsView()
             case "parenttalks": ParentTalksView()

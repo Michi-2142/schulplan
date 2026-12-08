@@ -49,7 +49,7 @@ enum NotificationManager {
             case .tileChanged: NotificationPrefs.tiles
             case .newEvent, .eventChanged: NotificationPrefs.events
             case .newGrade: NotificationPrefs.grades
-            case .newAbsence, .exemptionDecided, .newInvoice, .alldayNote, .parentTalk: NotificationPrefs.administration
+            case .newAbsence, .newReport, .exemptionDecided, .newInvoice, .alldayNote, .parentTalk: NotificationPrefs.administration
             default: NotificationPrefs.schedule
             }
         }
@@ -65,7 +65,7 @@ enum NotificationManager {
         let individual: [ChangeEvent.Kind: (thread: String, tab: String)] = [
             .newMessage: ("messages", "messages"), .newLetter: ("letters", "school"),
             .tileChanged: ("tiles", "school"), .newEvent: ("events", "school"), .eventChanged: ("events", "school"),
-            .newGrade: ("grades", "school"), .newAbsence: ("absences", "school"), .exemptionDecided: ("absences", "school"),
+            .newGrade: ("grades", "school"), .newAbsence: ("absences", "school"), .newReport: ("reports", "school"), .exemptionDecided: ("absences", "school"),
             .newInvoice: ("invoices", "school"), .alldayNote: ("allday", "school"), .parentTalk: ("parenttalks", "school"),
         ]
         for event in wanted {

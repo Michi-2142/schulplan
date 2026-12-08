@@ -53,6 +53,7 @@ extension ChangeEvent.Kind {
         case .newEvent, .eventChanged: .red
         case .newGrade: .indigo
         case .newAbsence: .orange
+        case .newReport: .red
         case .exemptionDecided: .green
         case .newInvoice: .brown
         case .alldayNote: .teal
@@ -77,6 +78,7 @@ extension ChangeEvent.Kind {
         case .eventChanged: "calendar.badge.exclamationmark"
         case .newGrade: "star.fill"
         case .newAbsence: "bed.double.fill"
+        case .newReport: "list.clipboard.fill"
         case .exemptionDecided: "checkmark.seal.fill"
         case .newInvoice: "eurosign.circle.fill"
         case .alldayNote: "figure.and.child.holdinghands"
