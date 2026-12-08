@@ -282,6 +282,89 @@ struct AbsencesView: View {
     }
 }
 
+// MARK: - Berichte (Klassenbuch-Einträge)
+
+struct ReportsView: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage("reportsGroupBySubject") private var groupBySubject = false
+
+    private var reports: [ReportEntry] { model.snapshot?.reports ?? [] }
+
+    private var totals: [(category: String, count: Int)] {
+        Dictionary(grouping: reports, by: \.category).map { ($0.key, $0.value.count) }
+            .sorted { ($1.count, $0.category) < ($0.count, $1.category) }
+    }
+
+    private var bySubject: [(subject: String, entries: [ReportEntry])] {
+        Dictionary(grouping: reports) { $0.subject ?? "Ohne Fach" }.map { ($0.key, $0.value) }
+            .sorted { $0.subject.localizedCompare($1.subject) == .orderedAscending }
+    }
+
+    var body: some View {
+        Screen(title: "Berichte", subtitle: reports.isEmpty ? nil : "\(reports.count) Einträge", showsSettings: false) {
+            LazyVStack(spacing: 10) {
+                if reports.isEmpty {
+                    EmptyStateCard(icon: "checkmark.circle", title: "Keine Einträge")
+                } else {
+                    VStack(spacing: 6) {
+                        ForEach(totals, id: \.category) { total in
+                            HStack {
+                                Text(total.category)
+                                Spacer()
+                                Text("\(total.count)").fontWeight(.semibold).monospacedDigit()
+                            }
+                            .font(.subheadline)
+                        }
+                    }
+                    .padding(12)
+                    .glassCard(tint: .red, cornerRadius: 18)
+
+                    Toggle("Nach Fächern gruppieren", isOn: $groupBySubject)
+                        .font(.subheadline)
+                        .padding(.horizontal, 12)
+                }
+
+                if groupBySubject {
+                    ForEach(bySubject, id: \.subject) { group in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(group.subject).font(.headline)
+                                Text(group.entries.count == 1 ? "1 Eintrag" : "\(group.entries.count) Einträge")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            ForEach(Array(group.entries.enumerated()), id: \.offset) { _, entry in
+                                row(title: entry.category, detail: entry.teacher, entry: entry)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .glassCard(cornerRadius: 18)
+                    }
+                } else {
+                    ForEach(Array(reports.enumerated()), id: \.offset) { _, entry in
+                        row(title: entry.category, detail: [entry.subject, entry.teacher].compactMap { $0 }.joined(separator: " · "), entry: entry)
+                            .padding(12)
+                            .glassCard(cornerRadius: 18)
+                    }
+                }
+            }
+        }
+    }
+
+    private func row(title: String, detail: String?, entry: ReportEntry) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(title).font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(dateLabel(entry.date) ?? entry.date).font(.caption).foregroundStyle(.secondary)
+            }
+            if let detail, !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary) }
+            if let text = entry.text { Text(text).font(.caption).italic() }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 struct SickNoteForm: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss

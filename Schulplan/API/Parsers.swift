@@ -441,6 +441,24 @@ enum Parsers {
         .sorted { $0.date > $1.date }
     }
 
+    /// Antwort von `get-entry-statistics`: Eintragsarten mit ihren Einträgen, hier flach und neueste zuerst.
+    static func reports(from data: JSONValue?) -> [ReportEntry] {
+        (data?.array ?? []).flatMap { type -> [ReportEntry] in
+            guard let category = type["name"]?.string else { return [] }
+            return (type["entries"]?.array ?? []).compactMap { raw -> ReportEntry? in
+                guard let date = raw["date"]?.string.map({ String($0.prefix(10)) }) else { return nil }
+                let subject = raw["taughtLesson"]?["subject"]
+                return ReportEntry(
+                    category: category, date: date,
+                    subject: subject?["name"]?.string ?? subject?["abbreviation"]?.string,
+                    teacher: raw["teacher"]?["lastname"]?.string ?? raw["teacher"]?["abbreviation"]?.string,
+                    text: raw["text"]?.string
+                )
+            }
+        }
+        .sorted { $0.date > $1.date }
+    }
+
     static func exemptions(from data: JSONValue?) -> [Exemption] {
         (data?.array ?? []).compactMap { raw -> Exemption? in
             guard let id = raw["id"]?.string, let start = raw["startDate"]?.string else { return nil }

@@ -42,6 +42,18 @@ enum ChangeDetector {
             }
         }
 
+        if let before = old.reports, let after = new.reports {
+            // Einträge haben keine ID, und derselbe Eintrag kann doppelt vorkommen – deshalb zählen statt Menge.
+            var known = Dictionary(before.map { ($0, 1) }, uniquingKeysWith: +)
+            for entry in after {
+                if let count = known[entry], count > 0 { known[entry] = count - 1; continue }
+                let when = "\(SchoolCalendar.shortWeekday(entry.date)) \(SchoolCalendar.dayMonth(entry.date))"
+                events.append(ChangeEvent(kind: .newReport, detectedAt: now, date: entry.date,
+                                          title: "Neuer Eintrag · \(entry.category)",
+                                          body: [when, entry.subject, entry.teacher, entry.text].compactMap { $0 }.joined(separator: " · ")))
+            }
+        }
+
         if let before = old.exemptions, let after = new.exemptions {
             let previous = Dictionary(before.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             for exemption in after {

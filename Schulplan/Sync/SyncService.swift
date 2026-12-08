@@ -183,6 +183,7 @@ actor SyncService {
     static let moduleAliases: [String: [String]] = [
         "grades": ["grades"],
         "absences": ["classbook", "absences", "sick"],
+        "reports": ["classbook"],
         "exemptions": ["exemptions"],
         "allday": ["allday"],
         "invoices": ["invoicing", "invoices", "payments"],
@@ -212,6 +213,11 @@ actor SyncService {
             add("absences", [APICall(module: "classbook", endpoint: "get-history-absences-list",
                                      parameters: ["term": term ?? .null, "student": ["id": studentId]])])
         }
+        if isActive("reports") {
+            add("reports", [APICall(module: "classbook", endpoint: "get-entry-statistics", parameters: [
+                "student": student.raw.object != nil ? student.raw : ["id": studentId], "termId": termId,
+            ])])
+        }
         if isActive("exemptions") {
             add("exemptions", Poqa.call(model: "modules/exemptions/exemption-request",
                                         options: ["where": ["studentId": studentId], "order": [["startDate", "DESC"]]],
@@ -240,6 +246,7 @@ actor SyncService {
         // Alte Werte übernehmen; nur Erfolgreiches wird überschrieben.
         snapshot.grades = previous?.grades
         snapshot.absences = previous?.absences
+        snapshot.reports = previous?.reports
         snapshot.exemptions = previous?.exemptions
         snapshot.alldayOffers = previous?.alldayOffers
         snapshot.alldayNotes = previous?.alldayNotes
@@ -254,6 +261,7 @@ actor SyncService {
 
         if let grades = result("grades") { snapshot.grades = Parsers.grades(from: grades.data) }
         if let absences = result("absences") { snapshot.absences = Parsers.absences(from: absences.data) }
+        if let reports = result("reports") { snapshot.reports = Parsers.reports(from: reports.data) }
         if let exemptions = result("exemptions") { snapshot.exemptions = Parsers.exemptions(from: exemptions.data) }
         if let offers = result("alldayOffers") { snapshot.alldayOffers = Parsers.alldayOffers(from: offers.data) }
         if let notes = result("alldayNotes") { snapshot.alldayNotes = Parsers.alldayNotes(from: notes.data) }

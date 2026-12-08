@@ -291,6 +291,11 @@ extension Snapshot {
             Absence(id: "\(prefix)a2", date: SchoolCalendar.addDays(-2, to: today), from: "11:40", until: "13:15", excused: false,
                     reason: nil, awaitingExcuse: true),
         ]
+        copy.reports = [
+            ReportEntry(category: "ohne Hausaufgabe", date: SchoolCalendar.addDays(-1, to: today), subject: "Deutsch", teacher: "Wei", text: nil),
+            ReportEntry(category: "Sonstiges", date: SchoolCalendar.addDays(-6, to: today), subject: "Kunst", teacher: "Roth",
+                        text: "Zeichenblock nicht abgegeben"),
+        ]
         copy.exemptions = [
             Exemption(id: "\(prefix)x1", startDate: SchoolCalendar.addDays(14, to: today), endDate: SchoolCalendar.addDays(14, to: today),
                       comment: "Hochzeit in der Familie", feedback: nil, granted: nil),

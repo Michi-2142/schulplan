@@ -72,6 +72,7 @@ struct Snapshot: Codable, Sendable {
     var modules: [SchoolModule]?
     var grades: [GradeSubject]?
     var absences: [Absence]?
+    var reports: [ReportEntry]?
     var exemptions: [Exemption]?
     var invoices: [Invoice]?
     var alldayOffers: [AlldayOffer]?
@@ -84,7 +85,7 @@ struct Snapshot: Codable, Sendable {
 struct ChangeEvent: Codable, Hashable, Identifiable, Sendable {
     enum Kind: String, Codable, Sendable {
         case cancelled, substitution, roomChange, added, restored, changed, newExam, newHomework, newMessage, newLetter, tileChanged, newEvent, eventChanged,
-            newGrade, newAbsence, exemptionDecided, newInvoice, alldayNote, parentTalk
+            newGrade, newAbsence, newReport, exemptionDecided, newInvoice, alldayNote, parentTalk
     }
 
     var id = UUID()
@@ -317,6 +318,15 @@ struct Absence: Codable, Hashable, Identifiable, Sendable {
     var reason: String?
     /// Krankmeldung ohne Attest-Typ: Schule wartet noch auf Entschuldigung.
     var awaitingExcuse: Bool
+}
+
+/// Klassenbuch-Eintrag einer Lehrkraft, z. B. „ohne Hausaufgabe“.
+struct ReportEntry: Codable, Hashable, Sendable {
+    var category: String
+    var date: String
+    var subject: String?
+    var teacher: String?
+    var text: String?
 }
 
 struct Exemption: Codable, Hashable, Identifiable, Sendable {
