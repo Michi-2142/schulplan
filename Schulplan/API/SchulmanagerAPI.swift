@@ -1,4 +1,3 @@
-import CommonCrypto
 import Foundation
 
 enum SMError: LocalizedError, Equatable {
@@ -57,7 +56,7 @@ struct APIResult: Sendable {
 /// Inoffizieller Client für die interne JSON-API von Schulmanager Online.
 ///
 /// Rekonstruiert aus mehreren Community-Projekten (Home-Assistant-Integration, schulmanager-mcp, Schulflow):
-/// - `POST /api/get-salt` → Salt, `POST /api/login` mit PBKDF2-SHA512-Hash → JWT + `userDevice`
+/// - `POST /api/login` → JWT + `userDevice`
 /// - `POST /api/login-with-user-device` → frisches JWT ohne Passwort
 /// - `POST /api/calls` → Batch aus `{moduleName, endpointName, parameters}`, Ergebnisse positionsgebunden
 /// - `x-new-bearer-token` rotiert das JWT bei fast jedem Aufruf
@@ -86,20 +85,11 @@ actor SchulmanagerAPI {
     // MARK: - Anmeldung
 
     func login(_ credentials: Credentials, twoFactorCode: String? = nil) async throws -> LoginOutcome {
-        let saltResponse = try await post("/api/get-salt", body: [
-            "emailOrUsername": .string(credentials.emailOrUsername),
-            "mobileApp": true,
-            "institutionId": credentials.institutionId ?? .null,
-        ], auth: false)
-        let salt = saltResponse.string ?? saltResponse["salt"]?.string
-        let hash = salt.flatMap { Self.pbkdf2(password: credentials.password, salt: $0) }
-
         let response: JSONValue
         do {
             response = try await post("/api/login", body: [
                 "emailOrUsername": .string(credentials.emailOrUsername),
                 "password": .string(credentials.password),
-                "hash": JSONValue(hash),
                 "mobileApp": true,
                 "twoFactorCode": JSONValue(twoFactorCode),
                 "userId": credentials.userId ?? .null,
@@ -285,23 +275,6 @@ actor SchulmanagerAPI {
     }
 
     // MARK: - Helfer
-
-    static func pbkdf2(password: String, salt: String) -> String? {
-        let passwordBytes = Array(password.utf8)
-        let saltBytes = Array(salt.utf8)
-        var derived = [UInt8](repeating: 0, count: 512)
-        let status = passwordBytes.withUnsafeBytes { passwordPointer in
-            CCKeyDerivationPBKDF(
-                CCPBKDFAlgorithm(kCCPBKDF2),
-                passwordPointer.baseAddress?.assumingMemoryBound(to: CChar.self), passwordBytes.count,
-                saltBytes, saltBytes.count,
-                CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA512), 99_999,
-                &derived, derived.count
-            )
-        }
-        guard status == kCCSuccess else { return nil }
-        return derived.map { String(format: "%02x", $0) }.joined()
-    }
 
     static func expiry(of jwt: String) -> Date? {
         let parts = jwt.split(separator: ".")
